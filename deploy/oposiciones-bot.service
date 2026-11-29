@@ -1,0 +1,21 @@
+[Unit]
+Description=Bot de oposiciones (BOE, BOCM, tablón de Leganés)
+After=network-online.target
+Wants=network-online.target
+# Si falla 5 veces en 10 minutos, systemd deja de reintentar y lanza la unidad de aviso
+StartLimitIntervalSec=600
+StartLimitBurst=5
+OnFailure=oposiciones-bot-fallo.service
+
+[Service]
+User=daviduser
+WorkingDirectory=/home/daviduser/projects/oposiciones-bot
+EnvironmentFile=/home/daviduser/projects/oposiciones-bot/.env
+ExecStart=/home/daviduser/projects/oposiciones-bot/venv/bin/python -u bot.py
+# Avisa por Telegram si el bot se ha parado de forma inesperada
+ExecStopPost=/home/daviduser/projects/oposiciones-bot/deploy/notificar.sh caida
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

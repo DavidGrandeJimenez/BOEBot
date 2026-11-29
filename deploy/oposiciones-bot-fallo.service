@@ -1,0 +1,8 @@
+[Unit]
+Description=Aviso de que oposiciones-bot ha dejado de reintentar
+
+[Service]
+Type=oneshot
+User=daviduser
+EnvironmentFile=/home/daviduser/projects/oposiciones-bot/.env
+ExecStart=/home/daviduser/projects/oposiciones-bot/deploy/notificar.sh rendido

@@ -1,0 +1,5 @@
+# Los scripts de la Pi deben llevar finales de línea Unix
+*.sh text eol=lf
+*.service text eol=lf
+# Las respuestas reales de las fuentes se guardan tal cual
+tests/fixtures/** -text
