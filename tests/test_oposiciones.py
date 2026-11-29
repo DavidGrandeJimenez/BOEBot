@@ -246,3 +246,11 @@ def test_no_publicado_antes_y_despues_de_la_hora(tmp_path, monkeypatch, hora, es
     assert informe.estados["BOE"][0][1] == estado
     assert ("BOE" in informe.fallidas) == reintenta
     assert db.ultima_revision_correcta("BOE") is None
+
+
+def test_tablon_sin_numero_de_edictos():
+    informe = Informe(fecha=dt.date(2026, 11, 30))
+    informe.estados["LEGANES"] = [(informe.fecha, "ok", "16 edictos de procesos selectivos en vigor revisados")]
+    texto = construir(informe)[0]
+    assert "Tablón de Leganés: No hay nuevas noticias sobre oposiciones de informática" in texto
+    assert "16" not in texto

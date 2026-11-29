@@ -15,14 +15,20 @@ NOMBRES = {"BOE": "BOE", "BOCM": "BOCM", "LEGANES": "Tablón de Leganés"}
 ICONO_ESTADO = {"ok": "✅", "sin_boletin": "➖", "pendiente": "⏳", "error": "⚠️"}
 
 
-def _estado_fuente(fuente, entradas):
+def _estado_fuente(fuente, entradas, nuevos=0):
     if not entradas:
         return f"➖ {NOMBRES.get(fuente, fuente)}: nada que revisar"
 
     peor = "error" if any(e == "error" for _, e, _ in entradas) else entradas[-1][1]
     icono = ICONO_ESTADO.get(peor, "•")
 
-    if len(entradas) == 1:
+    if fuente == "LEGANES" and peor == "ok":
+        # El número de edictos del tablón no aporta nada: solo si hay algo nuevo
+        if nuevos:
+            detalle = f"{nuevos} novedad(es) sobre oposiciones de informática"
+        else:
+            detalle = "No hay nuevas noticias sobre oposiciones de informática"
+    elif len(entradas) == 1:
         detalle = entradas[0][2]
     else:
         detalle = "; ".join(f"{f:%d/%m} {d}" for f, _, d in entradas)
@@ -82,7 +88,8 @@ def construir(informe, horas_reintento=None, titulo="📋 <b>Oposiciones</b>"):
     """Lista de mensajes (cada uno ≤ LIMITE) con el resultado de la revisión."""
     cabecera = [f"{titulo} · {informe.fecha:%d/%m/%Y}"]
     for fuente, entradas in informe.estados.items():
-        cabecera.append(_estado_fuente(fuente, entradas))
+        nuevos = sum(1 for c in informe.coincidencias if c.documento.fuente == fuente)
+        cabecera.append(_estado_fuente(fuente, entradas, nuevos))
 
     if informe.fallidas and horas_reintento:
         cabecera.append(f"🔁 Se reintentará: {', '.join(NOMBRES.get(f, f) for f in informe.fallidas)}"
