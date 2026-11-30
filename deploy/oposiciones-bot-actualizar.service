@@ -1,0 +1,13 @@
+[Unit]
+Description=oposiciones-bot - buscar actualizaciones en GitHub e instalarlas
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=daviduser
+WorkingDirectory=/home/daviduser/projects/oposiciones-bot
+EnvironmentFile=-/home/daviduser/projects/oposiciones-bot/.env
+# Sin preguntas: si la clave SSH pide contraseña, falla en lugar de quedarse esperando
+Environment=GIT_SSH_COMMAND=ssh -o BatchMode=yes
+ExecStart=/home/daviduser/projects/oposiciones-bot/deploy/autoactualizar.sh

@@ -95,6 +95,29 @@ Desde el PC, después de hacer `git push`:
 ssh -t daviduser@<ip-pi> ~/projects/oposiciones-bot/deploy/deploy.sh
 ```
 
+## Actualización automática
+
+Cada 5 minutos la Pi mira si hay commits nuevos en GitHub. Si los hay, los baja, instala dependencias, reinicia
+`oposiciones-bot` y comprueba que funciona. Te avisa por Telegram de cada actualización. Si algo falla, vuelve a
+la versión anterior, te avisa y no reintenta ese commit hasta que subas otro. Sin cambios, no hace nada.
+
+Activarla, una sola vez, en la Pi:
+
+```bash
+cd ~/projects/oposiciones-bot
+git pull --ff-only && chmod +x deploy/*.sh
+# Reiniciar los servicios sin contraseña (solo eso). visudo -c comprueba que la regla es válida.
+sudo install -m 440 deploy/sudoers-actualizar /etc/sudoers.d/oposiciones-bot-actualizar && sudo visudo -c
+sudo cp deploy/oposiciones-bot-actualizar.service deploy/oposiciones-bot-actualizar.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now oposiciones-bot-actualizar.timer
+```
+
+Comprobar: `systemctl list-timers oposiciones-bot-actualizar.timer` y `journalctl -u oposiciones-bot-actualizar -n 30`.
+Necesita que `git fetch` funcione sin pedir nada: la clave SSH de la Pi para GitHub no puede tener contraseña.
+Lo que no se actualiza solo: cambios en los ficheros `.service` o `.timer` (hay que volver a copiarlos) y el `.env`.
+`deploy/deploy.sh` sigue sirviendo para actualizar a mano.
+
 ## Comandos útiles
 
 ```bash

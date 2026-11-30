@@ -9,7 +9,7 @@ echo "==> git pull"
 git pull --ff-only
 
 echo "==> Instalando dependencias"
-venv/bin/pip install -q -r requirements.txt
+venv/bin/python -m pip install -q -r requirements.txt
 
 echo "==> Reiniciando servicio"
 sudo systemctl restart oposiciones-bot
