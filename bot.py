@@ -7,6 +7,7 @@ import traceback
 
 from telegram import Update
 from telegram.constants import ParseMode
+from telegram.error import NetworkError
 from telegram.ext import Application, CommandHandler, ContextTypes
 
 from oposiciones import config
@@ -63,6 +64,13 @@ async def notificar_admin(bot, texto, html=False):
 
 async def error_handler(update, context):
     error = context.error
+
+    # Cortes de red al pedir actualizaciones a Telegram (Bad Gateway, timeouts...):
+    # la librería reintenta sola, así que solo se anotan en el log.
+    if update is None and context.job is None and isinstance(error, NetworkError):
+        print(f"Error de red transitorio en el polling ({type(error).__name__}): {error}")
+        return
+
     detalles = "".join(traceback.format_exception(type(error), error, error.__traceback__))
     print(detalles)
 
